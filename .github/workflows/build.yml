@@ -1,0 +1,59 @@
+name: Build DYStudio (Rootless Deb + Dylib)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Theos & iOS SDK
+        env:
+          CI: "true"
+        run: |
+          THEOS_DIR="$HOME/theos"
+          echo "THEOS=$THEOS_DIR" >> "$GITHUB_ENV"
+          echo "$THEOS_DIR/bin" >> "$GITHUB_PATH"
+          export THEOS="$THEOS_DIR"
+          bash -c "$(curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos)" < /dev/null || true
+          if [ -z "$(ls -d "$THEOS_DIR/sdks"/*.sdk 2>/dev/null)" ]; then
+            rm -rf "$THEOS_DIR/sdks"
+            git clone --depth 1 https://github.com/theos/sdks.git "$THEOS_DIR/sdks"
+          fi
+          ls -la "$THEOS_DIR/sdks"
+
+      - name: Build DYStudio deb and dylib
+        run: |
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
+          VER="$(grep -E '^DYS_VERSION[[:space:]]*:=' Makefile | head -n 1 | awk -F':=' '{print $2}' | tr -d '[:space:]')"
+          VER="${VER:-2.0.0}"
+          mkdir -p dist
+          DEB_SRC="$(ls -1 packages/*.deb | head -n 1)"
+          cp "$DEB_SRC" "dist/DYStudio_v${VER}_rootless.deb"
+          DYLIB_PATH="$(find .theos -name 'DYStudio.dylib' -not -path '*.dSYM*' | head -n 1)"
+          if [ -n "$DYLIB_PATH" ]; then
+            cp "$DYLIB_PATH" "dist/DYStudio_v${VER}.dylib"
+          fi
+          ls -la dist/
+          file "dist/DYStudio_v${VER}.dylib" || true
+
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: DYStudio-build
+          path: dist/*
+
+      - name: Publish release with dylib
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="build-${{ github.run_number }}"
+          gh release create "$TAG" dist/* --title "DYStudio build ${{ github.run_number }}" --notes "Built by GitHub Actions."
