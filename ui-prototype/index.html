@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DYStudio v2.0 · 5-Tab 液态玻璃控制台 UI 原型预览</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="proto-banner">
+    <div class="proto-banner-left">
+      <span class="proto-badge">UI 原型预览</span>
+      <strong>DYStudio · 5-Tab 液态玻璃控制台</strong>
+      <span class="proto-note">独立 HTML/CSS/JS 桌面原型（非最终 iOS 插件）；底部 5 个标签页分别展示不同界面，映射 <code>src/UI/DYSSettingsPanel.m</code></span>
+    </div>
+    <div class="proto-banner-actions">
+      <button id="btnToggleMode" class="tool-btn" type="button">外观：暗夜液态玻璃</button>
+      <button id="btnPreviewGate" class="tool-btn" type="button">预览口令弹窗</button>
+      <button id="btnToggleBall" class="tool-btn" type="button">切换悬浮球</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- 左侧：iPhone 液态玻璃控制台模拟器 -->
+    <section class="stage-pane">
+      <div class="iphone-frame" id="iphoneFrame">
+        <!-- 背景渐变光晕（体现液态玻璃透底效果） -->
+        <div class="ambient-glow ambient-glow-1"></div>
+        <div class="ambient-glow ambient-glow-2"></div>
+
+        <!-- 状态栏与灵动岛 -->
+        <div class="ios-statusbar">
+          <span class="ios-time" id="iosClock">22:50</span>
+          <div class="ios-island"></div>
+          <div class="ios-status-icons">
+            <span>5G</span>
+            <span class="ios-battery"><i></i></span>
+          </div>
+        </div>
+
+        <!-- 液态玻璃半屏/全屏 Sheet 主体 -->
+        <div class="glass-sheet" id="glassSheet">
+          <div class="sheet-grabber"></div>
+
+          <!-- 根页头部（5-Tab 控制台模式） -->
+          <div id="rootHeader">
+            <div class="console-header">
+              <div class="console-brand">
+                <span class="console-title">DYStudio</span>
+                <span class="console-version">v2.0.0</span>
+              </div>
+              <div class="console-top-actions">
+                <button id="topBtnLayout" class="glass-circle-btn" type="button" title="切换界面风格">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+                </button>
+                <button id="topBtnAbout" class="glass-circle-btn" type="button" title="关于作者">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-8 8H6l-3 2 1-4a8 8 0 1 1 17-6z"/></svg>
+                </button>
+                <button id="topBtnTheme" class="glass-circle-btn" type="button" title="切换深浅色">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                </button>
+                <button id="topBtnClose" class="glass-circle-btn" type="button" title="关闭面板">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- 搜索栏 -->
+            <div class="console-search-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input id="consoleSearchInput" type="search" placeholder="搜索功能（主页模仿 / 本地礼物 / 去广告 / 防撤回…）" />
+            </div>
+          </div>
+
+          <!-- 二级子页头部（Push 导航时显示） -->
+          <div id="subHeader" class="sub-navbar hidden">
+            <button id="subBackBtn" class="sub-nav-btn" type="button">‹ 返回</button>
+            <div id="subNavTitle" class="sub-nav-title">详情</div>
+            <button id="subRightBtn" class="sub-nav-btn sub-nav-right" type="button" style="visibility:hidden;">应用</button>
+          </div>
+
+          <!-- 滚动内容区 -->
+          <div class="console-scroll" id="consoleScroll">
+            <div id="consoleContent" class="console-content"></div>
+          </div>
+
+          <!-- 底部 5-Tab 悬浮液态玻璃药丸底栏 -->
+          <nav class="floating-dock" id="floatingDock" aria-label="主导航">
+            <button class="dock-item active" data-tab="common" type="button">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7z"/></svg>
+              <span>常用</span>
+            </button>
+            <button class="dock-item" data-tab="beauty" type="button">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s-.5-2 1-2H17a4 4 0 0 0 4-4c0-5-4-10-9-10z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15.5" cy="10" r="1"/></svg>
+              <span>美化</span>
+            </button>
+            <button class="dock-item" data-tab="video" type="button">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/></svg>
+              <span>视频</span>
+            </button>
+            <button class="dock-item" data-tab="social" type="button">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5 4V6z"/></svg>
+              <span>社交</span>
+            </button>
+            <button class="dock-item" data-tab="system" type="button">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="11" cy="17" r="2" fill="currentColor"/></svg>
+              <span>系统</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- 可选悬浮球 -->
+        <button id="iosFloatingBall" class="ios-floating-ball hidden" type="button" title="快捷悬浮球">DY</button>
+
+        <!-- Toast -->
+        <div id="iosToast" class="ios-toast" aria-live="polite"></div>
+
+        <!-- 弹窗 (Alert & ActionSheet) -->
+        <div id="iosModalOverlay" class="ios-modal-overlay hidden">
+          <div id="iosModalContainer" class="ios-modal-container"></div>
+        </div>
+
+        <div class="ios-home-indicator"></div>
+      </div>
+
+      <div class="stage-caption">
+        当前映射：<code id="mappedClassName">DYSSettingsViewController · Tab: 常用 (src/UI/DYSSettingsPanel.m)</code>
+      </div>
+    </section>
+
+    <!-- 右侧：实时 UI 样式编辑器 -->
+    <aside class="inspector-pane">
+      <div class="inspector-header">
+        <div>
+          <h2>UI 样式实时编辑器</h2>
+          <p class="inspector-sub">修改颜色、字体、间距、圆角与玻璃透度，自动保存并可导出配置</p>
+        </div>
+        <span class="save-indicator" id="saveStatus">已自动保存</span>
+      </div>
+
+      <div class="inspector-scroll">
+        <section class="panel-card">
+          <h3>1. 颜色与玻璃材质</h3>
+          <div class="preset-row" id="accentPresets">
+            <button type="button" class="preset-chip" data-accent="#10B981">翡翠青绿（默认）</button>
+            <button type="button" class="preset-chip" data-accent="#F59E0B">琥珀金橙</button>
+            <button type="button" class="preset-chip" data-accent="#38BDF8">海蓝冰晶</button>
+            <button type="button" class="preset-chip" data-accent="#F43F5E">樱花粉红</button>
+            <button type="button" class="preset-chip" data-accent="#818CF8">极光紫蓝</button>
+          </div>
+          <div class="control-grid">
+            <label class="color-field">
+              <span>强调色 / 开关色</span>
+              <div class="color-input-wrap">
+                <input type="color" id="ctrlAccentColor" />
+                <code id="valAccentColor"></code>
+              </div>
+            </label>
+            <label class="color-field">
+              <span>画布底色</span>
+              <div class="color-input-wrap">
+                <input type="color" id="ctrlBgColor" />
+                <code id="valBgColor"></code>
+              </div>
+            </label>
+            <label class="color-field">
+              <span>主文字色</span>
+              <div class="color-input-wrap">
+                <input type="color" id="ctrlTextPrimary" />
+                <code id="valTextPrimary"></code>
+              </div>
+            </label>
+            <label class="color-field">
+              <span>副文字色</span>
+              <div class="color-input-wrap">
+                <input type="color" id="ctrlTextSecondary" />
+                <code id="valTextSecondary"></code>
+              </div>
+            </label>
+          </div>
+          <label class="range-field" style="margin-top:10px;">
+            <div class="range-head"><span>玻璃卡片透光度</span><code id="valGlassAlpha"></code></div>
+            <input type="range" id="ctrlGlassAlpha" min="0.03" max="0.24" step="0.01" />
+          </label>
+          <label class="range-field">
+            <div class="range-head"><span>毛玻璃模糊半径 (blur)</span><code id="valGlassBlur"></code></div>
+            <input type="range" id="ctrlGlassBlur" min="4" max="32" step="1" />
+          </label>
+        </section>
+
+        <section class="panel-card">
+          <h3>2. 字体排版（UIFont）</h3>
+          <label class="select-field">
+            <span>字体族</span>
+            <select id="ctrlFontFamily">
+              <option value="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Helvetica Neue', sans-serif">iOS 默认（SF Pro / 苹方）</option>
+              <option value="'PingFang SC', 'Microsoft YaHei', sans-serif">苹方 / 微软雅黑</option>
+              <option value="ui-rounded, 'SF Pro Rounded', 'PingFang SC', sans-serif">iOS 圆体（SF Rounded）</option>
+              <option value="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">等宽风格（SF Mono）</option>
+            </select>
+          </label>
+          <label class="range-field">
+            <div class="range-head"><span>主标题字号</span><code id="valPrimaryFontSize"></code></div>
+            <input type="range" id="ctrlPrimaryFontSize" min="13" max="18" step="0.5" />
+          </label>
+          <label class="range-field">
+            <div class="range-head"><span>副标题字号</span><code id="valSecondaryFontSize"></code></div>
+            <input type="range" id="ctrlSecondaryFontSize" min="10" max="14.5" step="0.5" />
+          </label>
+        </section>
+
+        <section class="panel-card">
+          <h3>3. 间距与圆角（Layout & CornerRadius）</h3>
+          <label class="range-field">
+            <div class="range-head"><span>页面左右边距</span><code id="valInsetMargin"></code></div>
+            <input type="range" id="ctrlInsetMargin" min="10" max="24" step="1" />
+          </label>
+          <label class="range-field">
+            <div class="range-head"><span>卡片圆角 (cardRadius)</span><code id="valCardRadius"></code></div>
+            <input type="range" id="ctrlCardRadius" min="10" max="28" step="1" />
+          </label>
+          <label class="range-field">
+            <div class="range-head"><span>行上下内边距 (cellPadY)</span><code id="valCellPadY"></code></div>
+            <input type="range" id="ctrlCellPadY" min="8" max="18" step="1" />
+          </label>
+          <label class="range-field">
+            <div class="range-head"><span>悬浮底栏圆角 (dockRadius)</span><code id="valDockRadius"></code></div>
+            <input type="range" id="ctrlDockRadius" min="16" max="34" step="1" />
+          </label>
+        </section>
+
+        <section class="panel-card">
+          <h3>4. 配置保存与 UIKit 同步</h3>
+          <div class="action-grid">
+            <button id="btnSaveLocal" class="primary-btn" type="button">立即保存到本地</button>
+            <button id="btnExportJSON" class="secondary-btn" type="button">导出 JSON 配置</button>
+            <button id="btnImportJSON" class="secondary-btn" type="button">导入 JSON 配置</button>
+            <button id="btnExportObjC" class="secondary-btn" type="button">生成 ObjC 样式常量</button>
+            <button id="btnResetDefaults" class="danger-btn" type="button">恢复默认液态玻璃样式</button>
+          </div>
+          <input type="file" id="fileImportInput" accept="application/json" style="display:none;" />
+          <div class="code-output-wrap hidden" id="objcPreviewWrap">
+            <div class="code-output-head">
+              <span>Objective-C UIKit 样式常量参考</span>
+              <button id="btnCopyObjC" class="mini-btn" type="button">复制代码</button>
+            </div>
+            <pre id="objcPreviewCode"></pre>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

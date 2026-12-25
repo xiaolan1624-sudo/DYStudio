@@ -1,0 +1,9 @@
+Package: com.local.dystudio
+Name: DYStudio
+Version: 2.0.0
+Architecture: iphoneos-arm64
+Description: 轻量级本地展示与直播特效研究插件（主页模仿 + 本地礼物 + 净化播放外观社交 + 无水印保存 + 配置备份）
+Maintainer: LocalDev
+Author: LocalDev
+Section: Tweaks
+Depends: firmware (>= 14.0)
